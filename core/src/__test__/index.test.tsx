@@ -395,6 +395,22 @@ it('TextareaCodeEditor onKeyDown Input `{}`', async () => {
   expect(textbox).toHaveValue(expected);
 });
 
+it.each([
+  { key: '9', code: 'Digit9' },
+  { key: ',', code: 'Comma' },
+  { key: '~', code: 'Backquote', shiftKey: true },
+  { key: '[', code: 'BracketLeft', metaKey: true },
+  { key: ',', code: 'Comma', ctrlKey: true, shiftKey: true },
+  { key: '[', code: 'BracketLeft', altKey: true },
+])('TextareaCodeEditor does not wrap the selection for %o', (init) => {
+  render(<TextareaCodeEditor data-testid="textarea" value="const a = 5;" />);
+  const textbox = screen.getByTestId<HTMLTextAreaElement>('textarea');
+  textbox.setSelectionRange(10, 11);
+  // `true` when the browser may handle the key
+  expect(fireEvent.keyDown(textbox, init)).toBe(true);
+  expect(textbox).toHaveValue('const a = 5;');
+});
+
 it("TextareaCodeEditor onKeyDown Input ~ `''`", async () => {
   const example = `/** Hello World **/`;
   const expected = `/** 'Hello' World **/`;

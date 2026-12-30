@@ -12,6 +12,9 @@ export default function shortcuts(e: React.KeyboardEvent<HTMLTextAreaElement>, i
   const code = (e.code || e.nativeEvent.code).toLocaleLowerCase();
   const indent = ' '.repeat(indentWidth);
 
+  /** `(` and `<` need the shift key, and "`" is `~` with it */
+  const pairs = e.shiftKey ? /^(quote|bracketleft|digit9|comma)$/ : /^(quote|backquote|bracketleft)$/;
+
   if (code === 'tab') {
     stopPropagation(e);
     if (api.start === api.end) {
@@ -33,7 +36,7 @@ export default function shortcuts(e: React.KeyboardEvent<HTMLTextAreaElement>, i
     const indent = `\n${api.getIndentText()}`;
     api.insertText(indent).position(api.start + indent.length, api.start + indent.length);
     api.notifyChange();
-  } else if (code && /^(quote|backquote|bracketleft|digit9|comma)$/.test(code) && api.getSelectedValue()) {
+  } else if (!e.ctrlKey && !e.metaKey && !e.altKey && pairs.test(code) && api.getSelectedValue()) {
     stopPropagation(e);
     const val = api.getSelectedValue();
     let txt = '';
