@@ -50,6 +50,23 @@ it('TextareaCodeEditor Shift+Tab removes indent at a collapsed caret', () => {
   expect(textbox).toHaveValue('const value = 1;');
 });
 
+it.each([
+  ['a selection inside one line', '  hello', [2, 7], 'hello', [0, 5]],
+  ['a caret at the start of the line', '  hello', [0, 0], 'hello', [0, 0]],
+  ['a caret inside the indent', 'a\n    hello', [3, 3], 'a\n  hello', [2, 2]],
+  ['lines selected from their start', 'abc\n  def\n  ghi', [4, 15], 'abc\ndef\nghi', [4, 11]],
+  ['a selection that ends inside an indent', '  a\n  b', [2, 5], 'a\nb', [0, 2]],
+  ['a selection that ends after a line break', '  a\n  b', [0, 4], 'a\n  b', [0, 2]],
+  ['a line without an indent', 'a\nhello', [3, 5], 'a\nhello', [3, 5]],
+])('TextareaCodeEditor Shift+Tab with %s', (_, value, [start, end], expected, selection) => {
+  render(<TextareaCodeEditor data-testid="textbox" value={value} />);
+  const textbox = screen.getByTestId<HTMLTextAreaElement>('textbox');
+  textbox.setSelectionRange(start, end);
+  fireEvent.keyDown(textbox, { key: 'Tab', code: 'Tab', shiftKey: true });
+  expect(textbox).toHaveValue(expected);
+  expect([textbox.selectionStart, textbox.selectionEnd]).toEqual(selection);
+});
+
 it('TextareaCodeEditor indentWidth 0 does not insert or remove indent', () => {
   const example = 'const a = 1;\nconst b = 2;';
   render(<TextareaCodeEditor indentWidth={0} data-testid="textbox" autoFocus value={example} />);

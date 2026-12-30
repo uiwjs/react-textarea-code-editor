@@ -17,14 +17,10 @@ export default function shortcuts(e: React.KeyboardEvent<HTMLTextAreaElement>, i
 
   if (code === 'tab') {
     stopPropagation(e);
-    if (api.start === api.end) {
-      if (e.shiftKey) {
-        api.lineStarRemove(indent);
-      } else {
-        api.insertText(indent).position(api.start + indentWidth, api.end + indentWidth);
-      }
-    } else if (api.getSelectedValue().indexOf('\n') > -1 && e.shiftKey) {
+    if (e.shiftKey) {
       api.lineStarRemove(indent);
+    } else if (api.start === api.end) {
+      api.insertText(indent).position(api.start + indentWidth, api.end + indentWidth);
     } else if (api.getSelectedValue().indexOf('\n') > -1) {
       api.lineStarInstert(indent);
     } else {
