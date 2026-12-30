@@ -99,9 +99,8 @@ export default React.forwardRef<HTMLTextAreaElement, TextareaCodeEditorProps>((p
 
   const keyDown = (evn: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (other.readOnly) return;
-    if (!other.onKeyDown || other.onKeyDown(evn) !== false) {
-      shortcuts(evn, indentWidth);
-    }
+    if (other.onKeyDown?.(evn) === false || evn.defaultPrevented) return;
+    shortcuts(evn, indentWidth);
   };
 
   const textareaProps: React.TextareaHTMLAttributes<HTMLTextAreaElement> = {

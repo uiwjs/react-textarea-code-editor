@@ -35,6 +35,24 @@ it('TextareaCodeEditor skips shortcuts when onKeyDown returns false', () => {
   expect(textbox).toHaveValue('const a = 1;');
 });
 
+it.each(['Tab', 'Enter'])('TextareaCodeEditor respects preventDefault for %s', (key) => {
+  const onChange = jest.fn();
+  render(
+    <TextareaCodeEditor
+      onKeyDown={(event) => event.preventDefault()}
+      onChange={onChange}
+      value="const a = 1;"
+      autoFocus
+    />,
+  );
+  const textbox = screen.getByRole<HTMLTextAreaElement>('textbox');
+  textbox.setSelectionRange(0, 0);
+  fireEvent.keyDown(textbox, { key, code: key });
+  expect(textbox).toHaveValue('const a = 1;');
+  expect(textbox.selectionStart).toBe(0);
+  expect(onChange).not.toHaveBeenCalled();
+});
+
 it('TextareaCodeEditor Shift+Tab removes indent at a collapsed caret', () => {
   const example = '  const value = 1;';
   render(<TextareaCodeEditor language="js" data-testid="textbox" autoFocus value={example} />);
