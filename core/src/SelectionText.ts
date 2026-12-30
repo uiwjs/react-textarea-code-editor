@@ -72,20 +72,20 @@ export class SelectionText {
     if (text) {
       const oldStart = this.start;
       const start = this.getLineStartNumber();
-      const str = this.getSelectedValue(start);
-      const reg = new RegExp(`^${text}`, 'g');
-      let newStart = oldStart - text.length;
-      if (!reg.test(str)) {
-        newStart = oldStart;
+      const oldEnd = this.end;
+      let end = oldEnd;
+      // Take the whole last line, the selection can end inside its indent.
+      // A selection that ends right after a line break does not include the next line.
+      if (oldEnd === start || this.value.charAt(oldEnd - 1) !== '\n') {
+        end = this.value.indexOf('\n', oldEnd);
+        if (end === -1) end = this.value.length;
       }
-      this.position(start, this.end)
-        .insertText(
-          str
-            .split('\n')
-            .map((txt) => txt.replace(reg, ''))
-            .join('\n'),
-        )
-        .position(newStart, this.end);
+      const lines = this.value.slice(start, end).split('\n');
+      const str = lines.map((txt) => (txt.startsWith(text) ? txt.slice(text.length) : txt)).join('\n');
+      const newStart = lines[0].startsWith(text) ? Math.max(start, oldStart - text.length) : oldStart;
+      const lastLine = start + str.lastIndexOf('\n') + 1;
+      const newEnd = Math.max(lastLine, start + str.length - (end - oldEnd));
+      this.position(start, end).insertText(str).position(newStart, newEnd);
     }
   }
   /** Notify any possible listeners of the change */
