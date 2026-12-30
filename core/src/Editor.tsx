@@ -41,6 +41,7 @@ export default React.forwardRef<HTMLTextAreaElement, TextareaCodeEditorProps>((p
   const {
     prefixCls = 'w-tc-editor',
     value: _,
+    defaultValue,
     padding = 10,
     minHeight = 16,
     placeholder,
@@ -54,8 +55,9 @@ export default React.forwardRef<HTMLTextAreaElement, TextareaCodeEditorProps>((p
     ...other
   } = props;
 
-  const [value, setValue] = useState(props.value || '');
-  useEffect(() => setValue(props.value || ''), [props.value]);
+  const [value, setValue] = useState(props.value ?? defaultValue ?? '');
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => setValue(props.value ?? defaultValue ?? ''), [props.value]);
   const textRef = useRef<HTMLTextAreaElement>(null);
   useImperativeHandle<HTMLTextAreaElement, HTMLTextAreaElement>(ref, () => textRef.current!, [textRef]);
 
@@ -70,7 +72,7 @@ export default React.forwardRef<HTMLTextAreaElement, TextareaCodeEditorProps>((p
     () =>
       processHtml(
         `<pre aria-hidden=true><code ${language && value ? `class="language-${language}"` : ''} >${htmlEncode(
-          String(value || ''),
+          String(value),
         )}</code><br /></pre>`,
         rehypePlugins,
       ),

@@ -138,6 +138,26 @@ it('TextareaCodeEditor keeps preview minHeight in sync when minHeight changes', 
   }
 });
 
+it('TextareaCodeEditor defaultValue', () => {
+  const error = jest.spyOn(console, 'error').mockImplementation(() => {});
+  const { container, rerender } = render(<TextareaCodeEditor data-testid="textbox" defaultValue="const a = 1;" />);
+  const textbox = screen.getByTestId<HTMLTextAreaElement>('textbox');
+  // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
+  const preview = container.querySelector('.w-tc-editor-preview');
+  expect(textbox).toHaveValue('const a = 1;');
+  expect(preview).toHaveTextContent('const a = 1;');
+  // React warns about a textarea with both `value` and `defaultValue`
+  expect(error).not.toHaveBeenCalled();
+  error.mockRestore();
+
+  fireEvent.change(textbox, { target: { value: 'let b;' } });
+  rerender(<TextareaCodeEditor data-testid="textbox" defaultValue="const c = 1;" />);
+  expect(textbox).toHaveValue('let b;');
+
+  rerender(<TextareaCodeEditor data-testid="textbox" defaultValue="const c = 1;" value="" />);
+  expect(textbox).toHaveValue('');
+});
+
 it('TextareaCodeEditor onChange 1', async () => {
   const MyComponent = () => {
     const txtRef = useRef<HTMLTextAreaElement>(null);
