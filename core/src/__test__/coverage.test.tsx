@@ -132,6 +132,19 @@ it('SelectionText getSelectedValue accepts an explicit end', () => {
   textarea.remove();
 });
 
+it.each([
+  { key: 'Enter', code: 'Enter', isComposing: true },
+  { key: 'Tab', code: 'Tab', isComposing: true },
+  { key: 'Enter', code: 'Enter', keyCode: 229 },
+])('TextareaCodeEditor leaves %o to the input method', (init) => {
+  render(<TextareaCodeEditor data-testid="textbox" value="  ni hao" />);
+  const textbox = screen.getByTestId<HTMLTextAreaElement>('textbox');
+  textbox.setSelectionRange(8, 8);
+  // `true` when the browser may handle the key
+  expect(fireEvent.keyDown(textbox, init)).toBe(true);
+  expect(textbox).toHaveValue('  ni hao');
+});
+
 it('SelectionText ignores an empty indent', () => {
   const textarea = mountTextarea('a\nb', 0, 3);
   const api = new SelectionText(textarea);

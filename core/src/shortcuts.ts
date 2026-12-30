@@ -3,6 +3,9 @@ import { stopPropagation } from './utils';
 import { SelectionText } from './SelectionText';
 
 export default function shortcuts(e: React.KeyboardEvent<HTMLTextAreaElement>, indentWidth: number = 2) {
+  // Enter and Tab belong to the input method while it composes text.
+  // Safari has already ended the composition when it sends the Enter, but the key code is still 229.
+  if (e.nativeEvent.isComposing || e.keyCode === 229) return;
   const api = new SelectionText(e.target as HTMLTextAreaElement);
   /**
    * Support of shortcuts for React v16
