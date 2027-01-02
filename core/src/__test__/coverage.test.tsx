@@ -53,6 +53,33 @@ it.each(['Tab', 'Enter'])('TextareaCodeEditor respects preventDefault for %s', (
   expect(onChange).not.toHaveBeenCalled();
 });
 
+it.each([true, false])('TextareaCodeEditor inserts one indented newline when insertText returns %s', (supported) => {
+  const onChange = jest.fn();
+  render(<TextareaCodeEditor value="  abcd" autoFocus onChange={onChange} />);
+  const textbox = screen.getByRole<HTMLTextAreaElement>('textbox');
+  textbox.setSelectionRange(3, 5);
+  const original = document.execCommand;
+  // jsdom has no undo history. Simulate the input event from a successful native edit.
+  document.execCommand = jest.fn((_command, _showUI, text = '') => {
+    if (supported) {
+      const caret = textbox.selectionStart + text.length;
+      textbox.setRangeText(text);
+      textbox.setSelectionRange(caret, caret);
+      textbox.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    return supported;
+  });
+  try {
+    expect(fireEvent.keyDown(textbox, { key: 'Enter', code: 'Enter' })).toBe(false);
+    expect(document.execCommand).toHaveBeenCalledWith('insertText', false, '\n  ');
+    expect(textbox).toHaveValue('  a\n  d');
+    expect([textbox.selectionStart, textbox.selectionEnd]).toEqual([6, 6]);
+    expect(onChange).toHaveBeenCalledTimes(1);
+  } finally {
+    document.execCommand = original;
+  }
+});
+
 it('TextareaCodeEditor Shift+Tab removes indent at a collapsed caret', () => {
   const example = '  const value = 1;';
   render(<TextareaCodeEditor language="js" data-testid="textbox" autoFocus value={example} />);

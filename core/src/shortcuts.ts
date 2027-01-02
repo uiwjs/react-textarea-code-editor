@@ -33,6 +33,9 @@ export default function shortcuts(e: React.KeyboardEvent<HTMLTextAreaElement>, i
   } else if (code === 'enter') {
     stopPropagation(e);
     const indent = `\n${api.getIndentText()}`;
+    // Unlike setRangeText, insertText keeps the edit in the browser's undo history and fires input.
+    const doc = api.elm.ownerDocument;
+    if (doc.activeElement === api.elm && doc.execCommand?.('insertText', false, indent)) return;
     api.insertText(indent).position(api.start + indent.length, api.start + indent.length);
     api.notifyChange();
   } else if (!e.ctrlKey && !e.metaKey && !e.altKey && pairs.test(code) && api.getSelectedValue()) {
